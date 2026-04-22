@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ZD - Bill Reminder</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2c3e50">
+
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+    }
+    .bill {
+      background: white;
+      padding: 10px;
+      margin-top: 10px;
+      border-left: 5px solid green;
+    }
+    .due {
+      border-left: 5px solid red;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>(ZD) Utility Bill Reminder</h2>
+
+  <input type="text" id="billName" placeholder="Bill Name">
+  <input type="date" id="dueDate">
+  <button onclick="addBill()">Add Bill</button>
+
+  <div id="billList"></div>
+
+<script>
+let bills = JSON.parse(localStorage.getItem("bills")) || [];
+
+function saveBills() {
+  localStorage.setItem("bills", JSON.stringify(bills));
+}
+
+function addBill() {
+  const name = document.getElementById("billName").value;
+  const date = document.getElementById("dueDate").value;
+
+  if (!name || !date) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  bills.push({ name, date });
+  saveBills();
+  displayBills();
+}
+
+function deleteBill(index) {
+  bills.splice(index, 1);
+  saveBills();
+  displayBills();
+}
+
+function displayBills() {
+  const list = document.getElementById("billList");
+  list.innerHTML = "";
+
+  const today = new Date();
+
+  bills.forEach((bill, index) => {
+    const due = new Date(bill.date);
+    const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+
+    let message = "";
+    let className = "bill";
+
+    if (diffDays <= 3 && diffDays >= 0) {
+      message = "⚠️ Due soon!";
+      className += " due";
+    }
+
+    list.innerHTML += `
+      <div class="${className}">
+        <strong>${bill.name}</strong><br>
+        Due: ${bill.date}<br>
+        ${message}<br>
+        <button onclick="deleteBill(${index})">Delete</button>
+      </div>
+    `;
+  });
+}
+
+displayBills();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+</body>
+</html>
